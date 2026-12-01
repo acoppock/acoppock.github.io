@@ -1,0 +1,6 @@
+@unpublished{coppock_2026,
+  author = {Coppock, Alexander},
+  title = {Erro, Erras, Erramus: Or, What I Learned Actively Maintaining My Replication Archives},
+  year = {2026},
+  note = {Working paper}
+}
