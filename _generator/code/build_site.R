@@ -110,11 +110,14 @@ build_site <- function(root = ".", sync = TRUE) {
   }
 
   # --delete, so a work removed from the catalog stops being published. The
-  # three exclusions are repo files rather than site output; everything else the
-  # site needs, including CNAME and .nojekyll, is emitted by publish_assets().
+  # first three exclusions are repo files rather than site output; everything
+  # else the site needs, including CNAME and .nojekyll, is emitted by
+  # publish_assets(). /abc/ is the one hand-maintained folder: Above Board
+  # Ceramics product photos served for Squarespace CSV imports. Excluding it
+  # also keeps --delete from removing it.
   message("sync")
   system2("rsync", c("-a", "--delete", "--exclude", ".git", "--exclude", ".gitignore",
-                     "--exclude", "*.Rproj",
+                     "--exclude", "*.Rproj", "--exclude", "/abc/",
                      shQuote(str_c(file.path(slice_dir, "_site"), "/")),
                      shQuote(str_c(site_repo, "/"))))
   message(str_c("  synced to ", site_repo, "; review and commit"))

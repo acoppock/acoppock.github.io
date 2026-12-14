@@ -76,6 +76,7 @@ work.yaml
       replication_archive: ...         one URL, or a list of them
       preanalysis_plans: []            a list
       project: ~
+      design: https://...              the paper's page at active-maintenance-aec.github.io/aec_designs
       extra:                           anything else, each with its own label
       - label: Corrigendum
         file: <id>_corrigendum.pdf     `file:` for a local file
@@ -239,6 +240,9 @@ The build directory is regenerable and holds nothing of value. It sits outside
 the repo on purpose: when it was inside, every `git add -A` committed the site
 twice. It is also why nothing may be placed in the site repo by hand: the sync
 runs with `--delete` and would remove it on the next build.
+The one exception is /abc/ (Above Board Ceramics product photos for
+Squarespace CSV imports), which build_site.R excludes from the sync so it
+survives builds.
 
 Pages serves this branch, `main`, from the repository root. The old site is
 archived on `archived-rmarkdown-site` and is no longer served.

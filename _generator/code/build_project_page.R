@@ -20,13 +20,13 @@ source("site/code/harvest_works.R")
 # to six links: a short row, not a dump. Order is fixed and meaningful, running
 # from the paper itself outwards to the apparatus.
 link_order <- c("paper", "appendix", "preprint", "journal", "replication_archive",
-                "preanalysis_plan", "project", "maintenance", "extra", "bibtex")
+                "preanalysis_plan", "project", "maintenance", "design", "extra", "bibtex")
 
 link_text <- c(
   paper = "PDF", appendix = "Appendix", preprint = "Preprint",
   journal = "Journal", replication_archive = "Replication archive",
   preanalysis_plan = "Pre-analysis plan", project = "Project site",
-  maintenance = "Active maintenance", bibtex = "BibTeX"
+  maintenance = "Active maintenance", design = "Design declaration", bibtex = "BibTeX"
 )
 
 # Author names carry their own websites, so a coauthor with a page on file is

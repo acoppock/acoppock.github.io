@@ -206,3 +206,15 @@ display_figures/replication_comparison_plot.png
 # record stays at peer_orr_coppock_2021.pdf. All were 200 before this build;
 # this is a deliberate removal, not a verified-404 record.
 peer_orr_coppock_2020.pdf
+
+# 2026-12-14 (Alex): coppock_2018 (TrumpTraders) moved to dormant on 2026-12-06,
+# and dormant works leave no record (Alex, 2026-07-31), so the build no longer
+# makes its files. Unlike the entries above, these were still live when retired:
+# they go 404 with the sync of 2026-12-14 that ships the "Design declaration" links.
+coppock_2018.pdf
+coppock_2018_appendix.pdf
+coppock_2018.txt
+# Same sync, same rule: coppock_foley_osserman_2022 (election night) is dormant,
+# and its bibtex file, live but never in the published-URL snapshot and linked
+# from no page, was dropped by the build.
+coppock_foley_osserman_2022.txt

@@ -58,7 +58,7 @@ harvest_works <- function(root = ".") {
 
   # Named slots and the labelled extras land in one table, distinguished by
   # `slot`, so a page template iterates once and check_works() tests once.
-  named_slots <- c("paper", "appendix", "journal", "replication_archive", "project")
+  named_slots <- c("paper", "appendix", "journal", "replication_archive", "project", "design")
 
   links <- imap(meta, function(m, id) {
     named <- named_slots |>
