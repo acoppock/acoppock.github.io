@@ -115,7 +115,11 @@ build_site_chrome <- function(root = ".") {
     '---\ntitle: ""\npagetitle: "Alexander Coppock"\n',
     og_front_matter("Alexander Coppock",
                     "Associate Professor of Political Science at Northwestern University. Author of Persuasion in Parallel and a member of the DeclareDesign team.",
-                    "images/front_page.png", ""),
+                    "images/front_page.png", "",
+                    extra = json_ld(c(site_person, list(
+                      knowsAbout = c("Persuasion", "Political communication",
+                                     "Randomized experiments", "Survey experiments",
+                                     "Research design", "Causal inference"))))),
     '---\n\n',
     '<div id="homeContent">\n',
     '<div class="band full blue first leftText">\n',

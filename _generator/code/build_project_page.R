@@ -123,6 +123,85 @@ build_links_row <- function(work_id, harvest) {
   str_c("<div class='workLinks'>\n", anchors, "\n</div>")
 }
 
+# Scholarly metadata ----
+
+# The page's <head> for indexers (Alex, 2026-12-14). Highwire citation_* tags
+# are what Google Scholar, Zotero, and Semantic Scholar read; the JSON-LD is
+# the same record in schema.org form. Both restate only what the page already
+# shows, so nothing here is content a visitor cannot see.
+schema_types <- c(article = "ScholarlyArticle", unpublished = "ScholarlyArticle",
+                  incollection = "Chapter", book = "Book", phdthesis = "Thesis")
+
+scholarly_head <- function(entry, work_id, abstract, harvest) {
+  field <- function(f) if (f %in% names(entry)) entry[[f]] else NA_character_
+  meta <- function(name, value) {
+    value <- value[!is.na(value) & nzchar(value)]
+    if (!length(value)) return(NULL)
+    str_c('<meta name="', name, '" content="', og_escape(value), '">')
+  }
+
+  page_url <- str_c(SITE_URL, "/", work_id, ".html")
+  people <- entry$author_parsed[[1]]
+  pdf <- harvest$links |>
+    filter(work_id == .env$work_id, slot == "paper", !is_url) |>
+    pull(target)
+  pdf_url <- if (length(pdf)) str_c(SITE_URL, "/", pdf[1]) else NA_character_
+  pages <- str_split_1(coalesce(field("pages"), ""), "\\s*[-–]+\\s*")
+  type <- entry$entry_type
+
+  tags <- c(
+    meta("citation_title", entry$title),
+    if (!is.null(people)) meta("citation_author", str_c(people$last_name, ", ", people$first_name)),
+    meta("citation_publication_date", field("year")),
+    if (type == "article") meta("citation_journal_title", field("journal")),
+    if (type == "incollection") meta("citation_inbook_title", field("booktitle")),
+    if (type == "phdthesis") meta("citation_dissertation_institution", field("school")),
+    if (type %in% c("book", "incollection")) meta("citation_publisher", field("publisher")),
+    meta("citation_volume", field("volume")),
+    meta("citation_issue", field("number")),
+    meta("citation_firstpage", pages[1]),
+    if (length(pages) > 1) meta("citation_lastpage", pages[2]),
+    meta("citation_doi", field("doi")),
+    meta("citation_pdf_url", pdf_url),
+    meta("citation_abstract_html_url", page_url)
+  )
+
+  authors <- if (is.null(people)) NULL else {
+    map(seq_len(nrow(people)), function(i) {
+      is_alex <- people$last_name[i] == "Coppock" && str_starts(people$first_name[i], "Alex")
+      compact(list("@type" = "Person",
+                   "@id" = if (is_alex) SITE_PERSON_ID,
+                   name = people$full_name[i]))
+    })
+  }
+  doi <- field("doi")
+  record <- compact(list(
+    "@type" = coalesce(unname(schema_types[type]), "ScholarlyArticle"),
+    "@id" = page_url,
+    url = page_url,
+    name = entry$title,
+    headline = str_trunc(entry$title, 110),
+    author = authors,
+    datePublished = if (!is.na(field("year"))) field("year"),
+    abstract = if (!is.na(abstract)) str_squish(abstract),
+    isPartOf = if (type == "article" && !is.na(field("journal"))) {
+      list("@type" = "Periodical", name = field("journal"))
+    },
+    publisher = if (!is.na(field("publisher"))) {
+      list("@type" = "Organization", name = field("publisher"))
+    },
+    sameAs = if (!is.na(doi)) str_c("https://doi.org/", doi),
+    encoding = if (!is.na(pdf_url)) {
+      list("@type" = "MediaObject", contentUrl = pdf_url, encodingFormat = "application/pdf")
+    },
+    creativeWorkStatus = if (type == "unpublished") "Working paper"
+  ))
+
+  c(tags,
+    str_c('<link rel="alternate" type="text/markdown" href="', work_id, '.md">'),
+    json_ld(record))
+}
+
 build_project_page <- function(work_id, harvest, coauthor_file, root = ".",
                                show_figure = TRUE) {
   entry <- harvest$bib |> filter(bibtex_key == harvest$works$bibtex_key[harvest$works$work_id == work_id])
@@ -236,7 +315,8 @@ build_project_page <- function(work_id, harvest, coauthor_file, root = ".",
         "images/front_page.png"
       },
       url = str_c(work_id, ".html"),
-      type = "article"
+      type = "article",
+      extra = scholarly_head(entry, work_id, abstract, harvest)
     ),
     '---\n\n',
     # Custom content sits directly under the links, above the figure (Alex,

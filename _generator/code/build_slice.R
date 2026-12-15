@@ -302,6 +302,89 @@ build_slice <- function(root = ".", show_figure = TRUE) {
   invisible(harvest)
 }
 
+# Files for agents ----
+
+# A markdown twin of every work page, and an llms.txt index of them (Alex,
+# 2026-12-14). Quarto's HTML is mostly scripts and styling by volume; these
+# carry the same citation, abstract, and links as plain text. Each page points
+# at its twin with <link rel="alternate">, and nothing visible links either.
+# Written after the render into _site, so the sweep in publish_assets() owns
+# them like the PDFs and bibtex files.
+absolute_url <- function(target, is_url) if_else(is_url, target, str_c(SITE_URL, "/", target))
+
+work_markdown <- function(id, entry, harvest, root) {
+  abstract_path <- file.path(works_dir(root), id, "metadata", "abstract.txt")
+  abstract <- if (file.exists(abstract_path)) str_trim(read_file(abstract_path)) else NA_character_
+  citation <- format_citation(entry, with_title = FALSE) |> str_remove_all("<[^>]+>")
+
+  links <- harvest$links |>
+    filter(work_id == id) |>
+    mutate(rank = match(slot, link_order)) |>
+    filter(!is.na(rank)) |>
+    arrange(rank) |>
+    mutate(text = coalesce(label, unname(link_text[slot])),
+           url = absolute_url(target, is_url))
+
+  c(str_c("# ", entry$title), "",
+    citation, "",
+    if (!is.na(abstract)) c("## Abstract", "", abstract, ""),
+    "## Links", "",
+    str_c("- Page: ", SITE_URL, "/", id, ".html"),
+    str_c("- ", links$text, ": ", links$url),
+    str_c("- BibTeX: ", SITE_URL, "/", entry$bibtex_key, ".txt"))
+}
+
+write_agent_files <- function(harvest, out, root) {
+  works <- harvest$works |>
+    filter(kind != "software", stage %in% c("published", "working")) |>
+    left_join(harvest$bib, by = "bibtex_key") |>
+    mutate(year_num = parse_number(year)) |>
+    arrange(desc(year_num), work_id)
+
+  for (i in seq_len(nrow(works))) {
+    entry <- harvest$bib |> filter(bibtex_key == works$bibtex_key[i])
+    write_lines(work_markdown(works$work_id[i], entry, harvest, root),
+                file.path(out, str_c(works$work_id[i], ".md")))
+  }
+
+  index_line <- function(rows) {
+    if (!nrow(rows)) return(character())
+    cites <- map_chr(seq_len(nrow(rows)), function(i) {
+      entry <- harvest$bib |> filter(bibtex_key == rows$bibtex_key[i])
+      format_citation(entry, with_title = FALSE) |> str_remove_all("<[^>]+>")
+    })
+    # The title links the HTML page, since the address an agent reads is the
+    # address it cites, and a reader sent to a .md file lands on plain text.
+    str_c("- [", rows$title, "](", SITE_URL, "/", rows$work_id, ".html) ([markdown](",
+          SITE_URL, "/", rows$work_id, ".md)): ", cites)
+  }
+
+  software <- harvest$works |>
+    filter(kind == "software", stage == "published") |>
+    left_join(harvest$bib |> select(bibtex_key, title), by = "bibtex_key") |>
+    left_join(harvest$links |> filter(slot == "project") |> select(work_id, target),
+              by = "work_id") |>
+    filter(!is.na(target)) |>
+    arrange(work_id)
+
+  write_lines(c(
+    "# Alexander Coppock", "",
+    str_c("> Associate Professor of Political Science at Northwestern University. ",
+          "Author of Persuasion in Parallel (University of Chicago Press, 2022) ",
+          "and a member of the DeclareDesign team."), "",
+    str_c("Each work below links to its page, with a plain markdown copy alongside ",
+          "giving the citation, abstract, and links to the paper, appendix, and ",
+          "replication materials."), "",
+    str_c("- [CV](", SITE_URL, "/coppock_cv.pdf)"), "",
+    "## Books", "", index_line(works |> filter(kind == "book")), "",
+    "## Published papers", "",
+    index_line(works |> filter(stage == "published", kind != "book")), "",
+    "## Working papers", "", index_line(works |> filter(stage == "working")), "",
+    "## Software", "",
+    str_c("- [", software$title, "](", software$target, ")")
+  ), file.path(out, "llms.txt"))
+}
+
 # Everything a page links that is not a page. Quarto renders the .qmd files; the
 # PDFs and the bibtex .txt files are published beside them at the root, which is
 # the "publish flat whatever the source looks like" requirement. Run AFTER
@@ -317,7 +400,7 @@ publish_assets <- function(root = ".") {
   # tidiness here: 12 package URLs and 22 working-paper URLs were retired ON
   # PURPOSE, and a build that never deletes would quietly restore them. Only the
   # flat files this function owns are swept; Quarto's own output is left alone.
-  owned <- list.files(out, pattern = "\\.(pdf|txt)$", full.names = TRUE)
+  owned <- list.files(out, pattern = "\\.(pdf|txt|md)$", full.names = TRUE)
   if (length(owned)) file.remove(owned)
 
   # The generator, copied onto the site so the code that produces it has a
@@ -432,6 +515,8 @@ publish_assets <- function(root = ".") {
     keep(~ file.exists(file.path(bib_dir, str_c(.x, ".txt")))) |>
     map_lgl(~ file.copy(file.path(bib_dir, str_c(.x, ".txt")),
                         file.path(out, str_c(.x, ".txt")), overwrite = TRUE))
+
+  write_agent_files(harvest, out, root)
 
   # Quarto does not reliably re-copy project resources: measured, _site kept a
   # 7920-byte project_page.css while the source was 9359, so a whole block of

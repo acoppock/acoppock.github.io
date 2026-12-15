@@ -482,7 +482,8 @@ og_escape <- function(x) {
     str_squish()
 }
 
-og_front_matter <- function(page_title, description, image, url, type = "website") {
+og_front_matter <- function(page_title, description, image, url, type = "website",
+                            extra = NULL) {
   # Platforms cut descriptions around 200 characters; cutting on a word here
   # means the preview ends on a word rather than mid-syllable.
   desc <- og_escape(description)
@@ -499,5 +500,46 @@ og_front_matter <- function(page_title, description, image, url, type = "website
     '<meta name="twitter:card" content="summary">',
     str_c('<meta name="description" content="', desc, '">')
   )
+  # Machine-readable metadata for indexers and agents (Alex, 2026-12-14): the
+  # Highwire citation_* tags Google Scholar reads, and JSON-LD. NOT fenced as
+  # ```{=html}: Quarto silently drops a raw fence inside header-includes, and
+  # every tag in it vanished from the page. Bare lines pass through as raw
+  # HTML, and pandoc keeps a <script> body verbatim, so the JSON survives.
+  tags <- c(tags, extra)
   str_c('header-includes: |\n', str_flatten(str_c("  ", tags), "\n"), "\n")
+}
+
+# Structured data ----
+
+# Alex as a schema.org Person. The homepage carries the full record; every
+# paper names him by the same @id, which is what lets an indexer join the
+# papers to one author rather than to several people who share a name.
+# `sameAs` holds only identifiers verified to be his: ORCID from his own
+# correspondence, GitHub from this repository's remote, Bluesky from the site,
+# and the Scholar and Northwestern profiles from Alex (2026-12-15).
+SITE_PERSON_ID <- str_c(SITE_URL, "/#person")
+
+site_person <- list(
+  "@type" = "Person",
+  "@id" = SITE_PERSON_ID,
+  name = "Alexander Coppock",
+  url = str_c(SITE_URL, "/"),
+  jobTitle = "Associate Professor of Political Science",
+  affiliation = list("@type" = "CollegeOrUniversity", name = "Northwestern University",
+                     url = "https://www.northwestern.edu/"),
+  sameAs = c("https://orcid.org/0000-0002-5733-2386",
+             "https://github.com/acoppock",
+             "https://bsky.app/profile/aecoppock.bsky.social",
+             "https://scholar.google.com/citations?user=4LJmDWkAAAAJ",
+             "https://polisci.northwestern.edu/people/core-faculty/alex-coppock.html")
+)
+
+# `</` is escaped so that a title or abstract containing "</script>" cannot
+# close the block early.
+json_ld <- function(x) {
+  json <- jsonlite::toJSON(c(list("@context" = "https://schema.org"), x),
+                           auto_unbox = TRUE) |>
+    as.character() |>
+    str_replace_all(fixed("</"), "<\\/")
+  str_c('<script type="application/ld+json">', json, "</script>")
 }
