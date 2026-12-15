@@ -2,6 +2,10 @@
 
 Blair, Graeme, Alexander Coppock, and Macartan Humphreys. 2023. Princeton University Press. doi:10.2307/j.ctv34xx5vd
 
+## Key findings
+
+A book on declaring research designs in code (model, inquiry, data strategy, answer strategy), diagnosing their properties by simulation, and redesigning them before any data are collected.
+
 ## Abstract
 
 This book introduces a new way of thinking about research designs in the social sciences. Our hope is that this approach will make it easier to develop and to share strong research designs.

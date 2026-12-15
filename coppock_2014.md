@@ -2,6 +2,10 @@
 
 Coppock, Alexander. 2014. Journal of Experimental Political Science 1(2): 159–169. doi:10.1017/xps.2014.9
 
+## Key findings
+
+Reanalyzes a field experiment that told New Mexico legislators their constituents' views. After a 2016 correction, there is insufficient evidence that the information spilled over between legislators.
+
 ## Abstract
 
 A field experiment carried out by Butler and Nickerson (Butler, D. M., and Nickerson, D. W. (2011). Can learning constituency opinion affect how legislators vote? Results from a field experiment. Quarterly Journal of Political Science 6, 55–83) shows that New Mexico legislators changed their voting decisions upon receiving reports of their constituents' preferences. The analysis of the experiment did not account for the possibility that legislators may share information, potentially resulting in spillover effects. Working within the analytic framework proposed by Bowers et al. (2013), I find evidence of spillovers, and present estimates of direct and indirect treatment effects. The total causal effect of the experimental intervention appears to be twice as large as reported originally.

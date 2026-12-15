@@ -325,8 +325,11 @@ work_markdown <- function(id, entry, harvest, root) {
     mutate(text = coalesce(label, unname(link_text[slot])),
            url = absolute_url(target, is_url))
 
+  findings <- read_findings(id, root)
+
   c(str_c("# ", entry$title), "",
     citation, "",
+    if (!is.na(findings)) c("## Key findings", "", findings, ""),
     if (!is.na(abstract)) c("## Abstract", "", abstract, ""),
     "## Links", "",
     str_c("- Page: ", SITE_URL, "/", id, ".html"),
@@ -355,8 +358,11 @@ write_agent_files <- function(harvest, out, root) {
     })
     # The title links the HTML page, since the address an agent reads is the
     # address it cites, and a reader sent to a .md file lands on plain text.
+    findings <- map_chr(rows$work_id, read_findings, root = root) |>
+      replace_na("") |>
+      str_replace("(\\S)$", "\\1 ")
     str_c("- [", rows$title, "](", SITE_URL, "/", rows$work_id, ".html) ([markdown](",
-          SITE_URL, "/", rows$work_id, ".md)): ", cites)
+          SITE_URL, "/", rows$work_id, ".md)): ", findings, cites)
   }
 
   software <- harvest$works |>
@@ -459,6 +465,15 @@ publish_assets <- function(root = ".") {
   write_lines(c("User-agent: *", "Allow: /", "",
                 str_c("Sitemap: ", SITE_URL, "/sitemap.xml")),
               file.path(out, "robots.txt"))
+
+  # Search console ownership files (Alex, 2026-12-15), stored verbatim in
+  # site/verification/. Copied AFTER the sitemap is written, so a verification
+  # page is never listed as content, and mirrored: a file removed from the
+  # folder stops being served, rather than surviving in _site as the notes
+  # thumbs once did.
+  unlink(list.files(out, "^google[0-9a-f]+\\.html$", full.names = TRUE))
+  file.copy(list.files(file.path(root, "site", "verification"), full.names = TRUE),
+            out, overwrite = TRUE)
 
   # The custom domain. It lived only at the repo root, which meant the built
   # tree was not a complete description of what should be published and an

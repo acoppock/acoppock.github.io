@@ -132,7 +132,15 @@ build_links_row <- function(work_id, harvest) {
 schema_types <- c(article = "ScholarlyArticle", unpublished = "ScholarlyArticle",
                   incollection = "Chapter", book = "Book", phdthesis = "Thesis")
 
-scholarly_head <- function(entry, work_id, abstract, harvest) {
+# One or two plain-language sentences stating what a work found (Alex,
+# 2026-12-15), kept under 200 characters so a search snippet shows them whole.
+# They are the description indexers and agents read; the page body is unchanged.
+read_findings <- function(work_id, root = ".") {
+  path <- file.path(works_dir(root), work_id, "metadata", "findings.txt")
+  if (file.exists(path)) str_squish(read_file(path)) else NA_character_
+}
+
+scholarly_head <- function(entry, work_id, abstract, findings, harvest) {
   field <- function(f) if (f %in% names(entry)) entry[[f]] else NA_character_
   meta <- function(name, value) {
     value <- value[!is.na(value) & nzchar(value)]
@@ -183,6 +191,7 @@ scholarly_head <- function(entry, work_id, abstract, harvest) {
     headline = str_trunc(entry$title, 110),
     author = authors,
     datePublished = if (!is.na(field("year"))) field("year"),
+    description = if (!is.na(findings)) findings,
     abstract = if (!is.na(abstract)) str_squish(abstract),
     isPartOf = if (type == "article" && !is.na(field("journal"))) {
       list("@type" = "Periodical", name = field("journal"))
@@ -211,6 +220,7 @@ build_project_page <- function(work_id, harvest, coauthor_file, root = ".",
 
   abstract_path <- file.path(works_dir(root), work_id, "metadata", "abstract.txt")
   abstract <- if (file.exists(abstract_path)) str_trim(read_file(abstract_path)) else NA_character_
+  findings <- read_findings(work_id, root)
 
   # A book leads with its cover; everything else leads with its card, which is
   # the same image the gallery shows, so the page and the gallery agree.
@@ -307,7 +317,8 @@ build_project_page <- function(work_id, harvest, coauthor_file, root = ".",
       # The abstract is the description where there is one; the citation says
       # at least what the work is where there is not.
       # The citation carries link markup, which must not reach a meta tag.
-      description = if (!is.na(abstract)) abstract else str_remove_all(citation, "<[^>]+>"),
+      # The plain-language findings where written, then the abstract.
+      description = coalesce(findings, abstract, str_remove_all(citation, "<[^>]+>")),
       image = if (file.exists(file.path(works_dir(root), work_id, "assets",
                                         str_c(work_id, "_card.png")))) {
         str_c("card_figures/", work_id, "_card.png")
@@ -316,7 +327,7 @@ build_project_page <- function(work_id, harvest, coauthor_file, root = ".",
       },
       url = str_c(work_id, ".html"),
       type = "article",
-      extra = scholarly_head(entry, work_id, abstract, harvest)
+      extra = scholarly_head(entry, work_id, abstract, findings, harvest)
     ),
     '---\n\n',
     # Custom content sits directly under the links, above the figure (Alex,

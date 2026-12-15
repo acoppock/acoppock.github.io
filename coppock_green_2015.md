@@ -2,6 +2,10 @@
 
 Coppock, Alexander and Donald P. Green. 2015. Political Science Research and Methods 3(1): 113–131. doi:10.1017/psrm.2014.10
 
+## Key findings
+
+Experiments run in parallel in the lab and in the field produce strongly correlated results (Spearman's rho = 0.73).
+
 ## Abstract
 
 A small but growing social science literature examines the correspondence between experimental results obtained in lab and field settings. This article reviews this literature and reanalyzes a set of recent experiments carried out in parallel in both the lab and field. Using a standardized format that calls attention to both the experimental estimates and the statistical uncertainty surrounding them, the study analyzes the overall pattern of lab-field correspondence, which is found to be quite strong (Spearman's rho = 0.73). Recognizing that this correlation may be distorted by the ad hoc manner in which lab-field comparisons are constructed (as well as the selective manner in which results are reported and published), the article concludes by suggesting directions for future research, stressing in particular the need for more systematic investigation of treatment effect heterogeneity.

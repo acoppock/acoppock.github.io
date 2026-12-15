@@ -34,6 +34,9 @@ that needs editing.
     catalog/<work_id>/
       metadata/work.yaml        the hand-edited layer
       metadata/abstract.txt     the abstract, if there is one
+      metadata/findings.txt     one or two plain-language sentences, under 200
+                                characters: the search snippet, JSON-LD
+                                description, markdown copy, and llms.txt line
       metadata/custom.md        optional extra HTML, e.g. a correction box
       original_materials/       paper, appendix, display figure, corrigendum
       assets/                   derived images (card, page1 thumbnail)
@@ -49,6 +52,10 @@ that needs editing.
 
 4. Abstract: `catalog/<work_id>/metadata/abstract.txt`. Blank lines separate
    paragraphs and are rendered as such.
+
+   Findings: `catalog/<work_id>/metadata/findings.txt`, the result in plain
+   words with its number. Not shown on the page; it is what search engines and
+   AI agents read as the work's description.
 
 5. Card image: `Rscript site/code/make_card_images.R`.
    Page-1 thumbnail: `Rscript site/code/make_page1_thumbnails.R`.

@@ -2,6 +2,10 @@
 
 Coppock, Alexander. 2016. PhD dissertation, Columbia University. doi:10.7916/D8J966CS
 
+## Key findings
+
+Across 20 survey experiments, people update political views toward new information, in small steps, whatever their background or prior beliefs, and the changes last at least 10 days.
+
 ## Abstract
 
 This dissertation offers a theory of political persuasion rooted in a Bayesian model of information processing. I support this theory with the results of 20 survey experiments, conducted variously on convenience samples and nationally-representative surveys. From these data, I draw four main conclusions. First, when confronted with persuasive messages, individuals update their views in the direction of information. Second, people change their minds about political issues in small increments. Third, persuasion in the direction of information occurs regardless of background characteristics, initial beliefs, or ideological position. Finally, these changes in political attitudes are not ephemeral, in most cases lasting at least 10 days.
