@@ -483,7 +483,7 @@ og_escape <- function(x) {
 }
 
 og_front_matter <- function(page_title, description, image, url, type = "website",
-                            extra = NULL) {
+                            extra = NULL, canonical = url) {
   # Platforms cut descriptions around 200 characters; cutting on a word here
   # means the preview ends on a word rather than mid-syllable.
   desc <- og_escape(description)
@@ -500,6 +500,13 @@ og_front_matter <- function(page_title, description, image, url, type = "website
     '<meta name="twitter:card" content="summary">',
     str_c('<meta name="description" content="', desc, '">')
   )
+  # Search Console flagged "Duplicate without user-selected canonical" because
+  # / and /index.html both serve the homepage and no page named its own URL
+  # (2026-12-17). Every page names one; a moved-page stub names the page that
+  # replaced it; the 404 page passes NA and names none.
+  if (!is.na(canonical)) {
+    tags <- c(tags, str_c('<link rel="canonical" href="', SITE_URL, "/", canonical, '">'))
+  }
   # Machine-readable metadata for indexers and agents (Alex, 2026-12-14): the
   # Highwire citation_* tags Google Scholar reads, and JSON-LD. NOT fenced as
   # ```{=html}: Quarto silently drops a raw fence inside header-includes, and

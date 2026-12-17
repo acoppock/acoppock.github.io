@@ -144,7 +144,7 @@ build_site_chrome <- function(root = ".") {
     '---\ntitle: ""\npagetitle: "Page not found"\n',
     og_front_matter("Page not found | Alexander Coppock",
                     "That page does not exist.",
-                    "images/front_page.png", "404.html"),
+                    "images/front_page.png", "404.html", canonical = NA),
     '---\n\n',
     '<div class="workProse">\n',
     '<h1>Page not found</h1>\n',
